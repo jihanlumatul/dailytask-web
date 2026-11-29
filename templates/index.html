@@ -1,0 +1,139 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DailyTask - To Do List</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f3fa;
+            margin: 0;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            color: #6656a5;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            color: #777;
+            margin-bottom: 25px;
+        }
+
+        .task-input {
+            display: flex;
+            gap: 10px;
+        }
+
+        input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+
+        button {
+            background: #7966bd;
+            color: white;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .task {
+            padding: 15px;
+            margin-top: 12px;
+            background: #f8f7fc;
+            border-radius: 8px;
+            color: #555;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>DailyTask</h1>
+        <p class="subtitle">
+            Kelola kegiatan harianmu dengan lebih mudah.
+        </p>
+
+        <form class="task-input" action="/add" method="POST">
+            <input
+                type="text"
+                name="title"
+                placeholder="Apa yang ingin kamu kerjakan?"
+                required
+            >
+            <button type="submit">Tambah</button>
+        </form>
+
+        <h3>Daftar Tugas</h3>
+
+
+
+        {% for task in tasks %}
+            <div class="task">
+
+                {% if task.completed == 1 %}
+                    <del>{{ task.title }}</del>
+                    <span> - Selesai</span>
+                {% else %}
+                    {{ task.title }}
+                    <span> - Belum Selesai</span>
+                {% endif %}
+
+                <form
+                    action="{{ url_for('complete_task', task_id=task.id) }}"
+                    method="POST"
+                    style="display:inline;"
+                >
+                    <button type="submit">
+                        {% if task.completed == 1 %}
+                            Batalkan
+                        {% else %}
+                            Selesaikan
+                        {% endif %}
+                    </button>
+                </form>
+
+                <a href="{{ url_for('edit_task', task_id=task.id) }}">
+                    Edit
+                </a>
+
+                <form
+                    action="{{ url_for('delete_task', task_id=task.id) }}"
+                    method="POST"
+                    style="display:inline;"
+                >
+                    <button type="submit">Hapus</button>
+                </form>
+
+            </div>
+        {% else %}
+            <div class="task">
+                Belum ada tugas. Yuk, tambahkan tugas pertamamu!
+            </div>
+        {% endfor %}
+
+
+
+    </div>
+
+</body>
+</html>

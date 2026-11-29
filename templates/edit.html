@@ -1,0 +1,26 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Edit Tugas - DailyTask</title>
+</head>
+<body>
+
+    <h2>Edit Tugas</h2>
+
+    <form method="POST">
+        <input
+            type="text"
+            name="title"
+            value="{{ task.title }}"
+            required
+        >
+
+        <button type="submit">Simpan Perubahan</button>
+    </form>
+
+    <a href="/">Kembali</a>
+
+</body>
+</html>
