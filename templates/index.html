@@ -4,134 +4,194 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DailyTask - To Do List</title>
 
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f3fa;
-            margin: 0;
-            padding: 40px 20px;
-        }
+    <title>DailyTask - Dashboard</title>
 
-        .container {
-            max-width: 650px;
-            margin: auto;
-            background: white;
-            padding: 30px;
-            border-radius: 15px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
-        }
-
-        h1 {
-            color: #6656a5;
-            margin-bottom: 5px;
-        }
-
-        .subtitle {
-            color: #777;
-            margin-bottom: 25px;
-        }
-
-        .task-input {
-            display: flex;
-            gap: 10px;
-        }
-
-        input {
-            flex: 1;
-            padding: 12px;
-            border: 1px solid #ddd;
-            border-radius: 8px;
-        }
-
-        button {
-            background: #7966bd;
-            color: white;
-            border: none;
-            padding: 12px 18px;
-            border-radius: 8px;
-            cursor: pointer;
-        }
-
-        .task {
-            padding: 15px;
-            margin-top: 12px;
-            background: #f8f7fc;
-            border-radius: 8px;
-            color: #555;
-        }
-    </style>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
 </head>
 
 <body>
 
-    <div class="container">
+    <div class="dashboard">
 
-        <h1>DailyTask</h1>
-        <p class="subtitle">
-            Kelola kegiatan harianmu dengan lebih mudah.
-        </p>
+        <!-- HEADER -->
+        <header class="header">
+            <div class="brand">
+                <div class="brand-icon">✓</div>
+                <h1>DailyTask - To Do List<span>.</span></h1>
+            </div>
 
-        <form class="task-input" action="/add" method="POST">
-            <input
-                type="text"
-                name="title"
-                placeholder="Apa yang ingin kamu kerjakan?"
-                required
-            >
-            <button type="submit">Tambah</button>
-        </form>
+            <div class="header-label">
+                <span class="status-dot"></span>
+                Personal Task Manager
+            </div>
+        </header>
 
-        <h3>Daftar Tugas</h3>
+        <!-- WELCOME -->
+        <section class="welcome">
+            <p class="eyebrow">DASHBOARD</p>
+            <h2>Selamat datang!</h2>
+            <p>Mari catat dan selesaikan pekerjaanmu satu per satu.</p>
+        </section>
 
+        <!-- STATISTICS -->
+        {% set total = tasks|length %}
+        {% set completed = tasks|selectattr('completed', 'equalto', 1)|list|length %}
+        {% set pending = total - completed %}
 
+        <section class="statistics">
 
-        {% for task in tasks %}
-            <div class="task">
+            <div class="stat-card">
+                <div class="stat-icon purple">▤</div>
+                <p>Total Tugas</p>
+                <h3>{{ total }}</h3>
+                <span>Semua pekerjaan</span>
+            </div>
 
-                {% if task.completed == 1 %}
-                    <del>{{ task.title }}</del>
-                    <span> - Selesai</span>
+            <div class="stat-card">
+                <div class="stat-icon orange">◷</div>
+                <p>Belum Selesai</p>
+                <h3>{{ pending }}</h3>
+                <span>Perlu dikerjakan</span>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon green">✓</div>
+                <p>Selesai</p>
+                <h3>{{ completed }}</h3>
+                <span>Berhasil diselesaikan</span>
+            </div>
+
+        </section>
+
+        <!-- ADD TASK -->
+        <section class="content-card">
+
+            <div class="section-heading">
+                <div>
+                    <h3>Tambah Tugas Baru</h3>
+                    <p>Tuliskan pekerjaan yang ingin kamu selesaikan.</p>
+                </div>
+            </div>
+
+            <form class="task-input" action="/add" method="POST">
+
+                <input
+                    type="text"
+                    name="title"
+                    placeholder="Contoh: Mengerjakan tugas komprehensif..."
+                    required
+                >
+
+                <button type="submit" class="add-button">
+                    + Tambah Tugas
+                </button>
+
+            </form>
+
+        </section>
+
+        <!-- TASK LIST -->
+        <section class="content-card task-section">
+
+            <div class="section-heading">
+                <div>
+                    <h3>Daftar Tugas</h3>
+                    <p>Kelola semua kegiatan harianmu.</p>
+                </div>
+
+                <span class="task-count">
+                    {{ total }} Tugas
+                </span>
+            </div>
+
+            <div class="task-list">
+
+                {% for task in tasks %}
+
+                    <div class="task-item">
+
+                        <div class="task-status">
+                            {% if task.completed == 1 %}
+                                <span class="check-icon completed">✓</span>
+                            {% else %}
+                                <span class="check-icon pending">○</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="task-information">
+
+                            <h4 class="{% if task.completed == 1 %}task-done{% endif %}">
+                                {{ task.title }}
+                            </h4>
+
+                            {% if task.completed == 1 %}
+                                <span class="task-label done-label">
+                                    Selesai
+                                </span>
+                            {% else %}
+                                <span class="task-label pending-label">
+                                    Belum Selesai
+                                </span>
+                            {% endif %}
+
+                        </div>
+
+                        <div class="task-actions">
+
+                            <form
+                                action="{{ url_for('complete_task', task_id=task.id) }}"
+                                method="POST"
+                            >
+                                <button type="submit" class="action-button complete-button">
+                                    {% if task.completed == 1 %}
+                                        Batalkan
+                                    {% else %}
+                                        Selesaikan
+                                    {% endif %}
+                                </button>
+                            </form>
+
+                            <a
+                                href="{{ url_for('edit_task', task_id=task.id) }}"
+                                class="action-button edit-button"
+                            >
+                                Edit
+                            </a>
+
+                            <form
+                                action="{{ url_for('delete_task', task_id=task.id) }}"
+                                method="POST"
+                                onsubmit="return confirm('Yakin ingin menghapus tugas ini?');"
+                            >
+                                <button type="submit" class="action-button delete-button">
+                                    Hapus
+                                </button>
+                            </form>
+
+                        </div>
+
+                    </div>
+
                 {% else %}
-                    {{ task.title }}
-                    <span> - Belum Selesai</span>
-                {% endif %}
 
-                <form
-                    action="{{ url_for('complete_task', task_id=task.id) }}"
-                    method="POST"
-                    style="display:inline;"
-                >
-                    <button type="submit">
-                        {% if task.completed == 1 %}
-                            Batalkan
-                        {% else %}
-                            Selesaikan
-                        {% endif %}
-                    </button>
-                </form>
+                    <div class="empty-state">
+                        <div class="empty-icon">✓</div>
+                        <h4>Belum ada tugas</h4>
+                        <p>Yuk, tambahkan tugas pertamamu!</p>
+                    </div>
 
-                <a href="{{ url_for('edit_task', task_id=task.id) }}">
-                    Edit
-                </a>
-
-                <form
-                    action="{{ url_for('delete_task', task_id=task.id) }}"
-                    method="POST"
-                    style="display:inline;"
-                >
-                    <button type="submit">Hapus</button>
-                </form>
+                {% endfor %}
 
             </div>
-        {% else %}
-            <div class="task">
-                Belum ada tugas. Yuk, tambahkan tugas pertamamu!
-            </div>
-        {% endfor %}
 
+        </section>
 
+        <!-- FOOTER -->
+        <footer class="footer">
+            <p>© 2026 DailyTask. Organize your day, one task at a time.</p>
+        </footer>
 
     </div>
 
