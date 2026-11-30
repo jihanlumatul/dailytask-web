@@ -61,11 +61,25 @@ def home():
 
     now = datetime.now().strftime("%Y-%m-%dT%H:%M")
 
+    total_deadline = sum(
+        1 for task in tasks if task["deadline"]
+    )
+
+    overdue_tasks = sum(
+        1 for task in tasks
+        if task["deadline"]
+        and task["deadline"] < now
+        and task["completed"] == 0
+    )
+
     return render_template(
         "index.html",
         tasks=tasks,
-        now=now
+        now=now,
+        total_deadline=total_deadline,
+        overdue_tasks=overdue_tasks
     )
+
 
 
 # Menambahkan tugas
