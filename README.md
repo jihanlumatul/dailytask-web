@@ -63,10 +63,12 @@ NPM     : 2371020134 <br>
 Kelas   : 6D <br>
 Proyek  : DailyTask - to do list (tugas komprehensif)
 
+
 <br><br><br>
 <p font-size: 22px > 📌 Repository </p>
 
 [https://github.com/jihanlumatul/dailytask-web.git]
+
 
 <br>
 <p align="center">
