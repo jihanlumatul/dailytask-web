@@ -68,7 +68,7 @@ Proyek  : DailyTask - to do list (tugas komprehensif)
 
 [https://github.com/jihanlumatul/dailytask-web.git]
 
-<br>
+<br><br>
 <p align="center">
   DailyTask — Make Every Day More Organized. ✨
 </p>
