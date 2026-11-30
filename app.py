@@ -2,6 +2,7 @@
 from models.task import Task
 from flask import Flask, render_template, request, redirect, url_for, jsonify
 import sqlite3
+from datetime import datetime
 
 app = Flask(__name__)
 
@@ -12,7 +13,6 @@ def get_db_connection():
     return conn
 
 # Membuat tabel jika belum tersedia
-
 def init_db():
     conn = get_db_connection()
 
@@ -20,47 +20,68 @@ def init_db():
         CREATE TABLE IF NOT EXISTS tasks (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             title TEXT NOT NULL,
-            completed INTEGER DEFAULT 0
+            completed INTEGER DEFAULT 0,
+            deadline DATETIME
         )
     """)
 
-    # Memeriksa apakah kolom completed sudah ada
+    # Memeriksa kolom yang sudah ada
     columns = [
         row["name"]
         for row in conn.execute("PRAGMA table_info(tasks)").fetchall()
     ]
 
+    # Menambahkan kolom completed jika belum ada
     if "completed" not in columns:
         conn.execute("""
             ALTER TABLE tasks
             ADD COLUMN completed INTEGER DEFAULT 0
         """)
 
+    # Menambahkan kolom deadline jika belum ada
+    if "deadline" not in columns:
+        conn.execute("""
+            ALTER TABLE tasks
+            ADD COLUMN deadline DATETIME
+        """)
+
     conn.commit()
     conn.close()
 
 
+
+
 # Halaman utama
+
 @app.route("/")
 def home():
     conn = get_db_connection()
     tasks = conn.execute("SELECT * FROM tasks").fetchall()
     conn.close()
 
-    return render_template("index.html", tasks=tasks)
+    now = datetime.now().strftime("%Y-%m-%dT%H:%M")
+
+    return render_template(
+        "index.html",
+        tasks=tasks,
+        now=now
+    )
+
 
 # Menambahkan tugas
+
 @app.route("/add", methods=["POST"])
 def add_task():
     title = request.form.get("title", "").strip()
+    deadline = request.form.get("deadline", "").strip()
 
     if title:
         task = Task(title)
 
         conn = get_db_connection()
         conn.execute(
-            "INSERT INTO tasks (title) VALUES (?)",
-            (task.title,)
+            "INSERT INTO tasks (title, deadline) VALUES (?, ?)",
+            (task.title, deadline if deadline else None)
         )
         conn.commit()
         conn.close()
@@ -69,27 +90,24 @@ def add_task():
 
 
 
-# Mengedit tugas
 
 # Mengedit tugas
 @app.route("/edit/<int:task_id>", methods=["GET", "POST"])
 def edit_task(task_id):
     conn = get_db_connection()
 
-    # Mencari tugas berdasarkan ID
     task = conn.execute(
         "SELECT * FROM tasks WHERE id = ?",
         (task_id,)
     ).fetchone()
 
-    # Jika tugas tidak ditemukan
     if task is None:
         conn.close()
         return "Tugas tidak ditemukan", 404
 
-    # Jika formulir dikirim
     if request.method == "POST":
         title = request.form.get("title", "").strip()
+        deadline = request.form.get("deadline", "").strip()
 
         if not title:
             conn.close()
@@ -99,8 +117,12 @@ def edit_task(task_id):
             task_object = Task(title)
 
             conn.execute(
-                "UPDATE tasks SET title = ? WHERE id = ?",
-                (task_object.title, task_id)
+                """
+                UPDATE tasks
+                SET title = ?, deadline = ?
+                WHERE id = ?
+                """,
+                (task_object.title, deadline if deadline else None, task_id)
             )
 
             conn.commit()
@@ -112,9 +134,9 @@ def edit_task(task_id):
         conn.close()
         return redirect(url_for("home"))
 
-    # Menampilkan halaman edit
     conn.close()
     return render_template("edit.html", task=task)
+
 
 
 

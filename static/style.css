@@ -652,3 +652,94 @@ body {
         flex-direction: column;
     }
 }
+
+.task-deadline {
+    font-size: 13px;
+    color: #777;
+    margin-top: 8px;
+}
+
+.task-overdue {
+    font-size: 13px;
+    color: #d93636;
+    font-weight: 600;
+    margin-top: 5px;
+}
+
+.edit-page {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 30px 20px;
+}
+
+.edit-container {
+    width: 100%;
+    max-width: 550px;
+}
+
+.back-link {
+    display: inline-block;
+    margin-bottom: 20px;
+    color: #7966bd;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.edit-card {
+    background: white;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+}
+
+.edit-card h2 {
+    color: #6656a5;
+    margin-top: 0;
+}
+
+.edit-card p {
+    color: #777;
+}
+
+.edit-card label {
+    display: block;
+    margin: 20px 0 8px;
+    font-weight: 600;
+}
+
+.edit-card input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font: inherit;
+}
+
+.edit-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 25px;
+}
+
+.save-button,
+.cancel-button {
+    padding: 12px 18px;
+    border-radius: 8px;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    font: inherit;
+}
+
+.save-button {
+    background: #7966bd;
+    color: white;
+}
+
+.cancel-button {
+    background: #eee;
+    color: #555;
+}

@@ -80,8 +80,13 @@
                 <input
                     type="text"
                     name="title"
-                    placeholder="Contoh: Mengerjakan tugas komprehensif..."
+                    placeholder="Apa yang ingin kamu kerjakan?"
                     required
+                >
+
+                <input
+                    type="datetime-local"
+                    name="deadline"
                 >
 
                 <button type="submit" class="add-button">
@@ -134,6 +139,22 @@
                                 <span class="task-label pending-label">
                                     Belum Selesai
                                 </span>
+                            {% endif %}
+
+                            {% if task.deadline %}
+                                <p class="task-deadline">
+                                    Deadline: {{ task.deadline }}
+                                </p>
+
+                                {% if task.deadline < now and task.completed == 0 %}
+                                    <p class="task-overdue">
+                                        ⚠ Tugas Anda sudah melebihi batas deadline.
+                                    </p>
+                                {% endif %}
+                            {% else %}
+                                <p class="task-deadline">
+                                    Deadline belum ditentukan.
+                                </p>
                             {% endif %}
 
                         </div>

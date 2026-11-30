@@ -4,89 +4,60 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Edit Tugas - DailyTask</title>
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='style.css') }}">
 </head>
-
 <body>
 
     <div class="edit-page">
 
-        <!-- HEADER -->
-        <header class="header">
-            <div class="brand">
-                <div class="brand-icon">✓</div>
-                <h1>DailyTask - To Do List<span>.</span></h1>
-            </div>
-
-            <div class="header-label">
-                <span class="status-dot"></span>
-                Personal Task Manager
-            </div>
-        </header>
-
-        <!-- EDIT FORM -->
-        <main class="edit-container">
+        <div class="edit-container">
 
             <a href="{{ url_for('home') }}" class="back-link">
                 ← Kembali ke Dashboard
             </a>
 
-            <section class="edit-card">
+            <div class="edit-card">
 
-                <div class="edit-heading">
-                    <div class="edit-icon">✎</div>
-
-                    <div>
-                        <h2>Edit Tugas</h2>
-                        <p>Perbarui kegiatan yang ingin kamu kerjakan.</p>
-                    </div>
-                </div>
-
-                <div class="edit-divider"></div>
+                <h2>Edit Tugas</h2>
+                <p>Perbarui judul dan deadline tugasmu.</p>
 
                 <form method="POST">
 
                     <label for="title">Nama Tugas</label>
-
                     <input
                         type="text"
                         id="title"
                         name="title"
                         value="{{ task.title }}"
-                        placeholder="Masukkan nama tugas..."
                         required
                     >
 
-                    <p class="input-hint">
-                        Pastikan nama tugas sudah sesuai sebelum disimpan.
-                    </p>
+                    <label for="deadline">Deadline Tugas</label>
+                    <input
+                        type="datetime-local"
+                        id="deadline"
+                        name="deadline"
+                        value="{{ task.deadline or '' }}"
+                    >
 
                     <div class="edit-actions">
-
                         <button type="submit" class="save-button">
                             Simpan Perubahan
                         </button>
 
-                        <a href="{{ url_for('home') }}"
-                           class="cancel-button">
+                        <a href="{{ url_for('home') }}" class="cancel-button">
                             Batal
                         </a>
-
                     </div>
 
                 </form>
 
-            </section>
+            </div>
 
-            <footer class="edit-footer">
-                © 2026 DailyTask. Organize your day.
-            </footer>
-
-        </main>
+        </div>
 
     </div>
 
