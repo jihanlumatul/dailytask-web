@@ -73,3 +73,62 @@ Proyek  : DailyTask - to do list (tugas komprehensif) <br>
 <p align="center">
   DailyTask — Make Every Day More Organized. ✨
 </p>
+
+<br>
+
+## Menjalankan Aplikasi Menggunakan Docker
+
+Aplikasi DailyTask dapat dijalankan menggunakan Docker sehingga pengguna tidak perlu melakukan instalasi dependency secara manual.
+
+### Persyaratan
+- Docker Desktop
+- Windows 10/11 atau sistem operasi yang mendukung Docker
+
+### Langkah Menjalankan
+
+1. Clone repository: <br>
+   git clone URL_REPOSITORY
+   
+
+2. Masuk ke direktori proyek: <br>
+   cd DailyTask-web
+
+3. Build Docker image: <br>
+   docker build -t dailytask .
+
+4. Jalankan container: <br>
+   docker run -d -p 5000:5000 --name dailytask-container -v "${PWD}/dailytask.db:/app/dailytask.db" dailytask
+
+5. Buka aplikasi melalui browser: <br>
+   http://localhost:5000
+
+<br>
+### Mengelola Container
+<br>
+Melihat container yang berjalan: <br>
+
+```bash
+docker ps
+```
+<br>
+Menghentikan container: <br>
+
+```bash
+docker stop dailytask-container
+```
+<br>
+Menjalankan kembali container:<br>
+
+```bash
+docker start dailytask-container
+```
+<br>
+Melihat log aplikasi:<br>
+
+```bash
+docker logs dailytask-container
+```
+<br>
+### Penyimpanan Data
+
+Database menggunakan Docker Bind Mount sehingga file `dailytask.db` tetap tersimpan di komputer host meskipun container dihentikan atau dihapus.
