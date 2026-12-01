@@ -89,45 +89,64 @@ def add_task():
     title = request.form.get("title", "").strip()
     deadline = request.form.get("deadline", "").strip()
 
-    if title:
+    # Validasi judul tugas
+    if not title:
+        return "Judul tugas tidak boleh kosong", 400
+
+    conn = None
+
+    try:
         task = Task(title)
 
         conn = get_db_connection()
+
         conn.execute(
             "INSERT INTO tasks (title, deadline) VALUES (?, ?)",
             (task.title, deadline if deadline else None)
         )
+
         conn.commit()
-        conn.close()
+
+    except sqlite3.Error:
+        if conn:
+            conn.rollback()
+
+        return "Terjadi kesalahan saat menyimpan tugas", 500
+
+    finally:
+        if conn:
+            conn.close()
 
     return redirect(url_for("home"))
 
 
 
 
+
 # Mengedit tugas
+
 @app.route("/edit/<int:task_id>", methods=["GET", "POST"])
 def edit_task(task_id):
-    conn = get_db_connection()
+    conn = None
 
-    task = conn.execute(
-        "SELECT * FROM tasks WHERE id = ?",
-        (task_id,)
-    ).fetchone()
+    try:
+        conn = get_db_connection()
 
-    if task is None:
-        conn.close()
-        return "Tugas tidak ditemukan", 404
+        task = conn.execute(
+            "SELECT * FROM tasks WHERE id = ?",
+            (task_id,)
+        ).fetchone()
 
-    if request.method == "POST":
-        title = request.form.get("title", "").strip()
-        deadline = request.form.get("deadline", "").strip()
+        if task is None:
+            return "Tugas tidak ditemukan", 404
 
-        if not title:
-            conn.close()
-            return "Judul tugas tidak boleh kosong", 400
+        if request.method == "POST":
+            title = request.form.get("title", "").strip()
+            deadline = request.form.get("deadline", "").strip()
 
-        try:
+            if not title:
+                return "Judul tugas tidak boleh kosong", 400
+
             task_object = Task(title)
 
             conn.execute(
@@ -140,17 +159,22 @@ def edit_task(task_id):
             )
 
             conn.commit()
+            return redirect(url_for("home"))
 
-        except ValueError as error:
+        return render_template("edit.html", task=task)
+
+    except sqlite3.Error:
+        if conn:
+            conn.rollback()
+
+        return "Terjadi kesalahan saat mengedit tugas", 500
+
+    except ValueError as error:
+        return str(error), 400
+
+    finally:
+        if conn:
             conn.close()
-            return str(error), 400
-
-        conn.close()
-        return redirect(url_for("home"))
-
-    conn.close()
-    return render_template("edit.html", task=task)
-
 
 
 
